@@ -19,14 +19,14 @@
 
 ## Tải về
 
-Bản mới nhất: **1.0.1**. Chọn đúng một file theo máy của bạn:
+Bản mới nhất: **1.0.2**. Chọn đúng một file theo máy của bạn:
 
 | Máy của bạn | Bấm để tải | Dung lượng |
 |---|---|---|
-| **Windows** 10 / 11 (64-bit) | [Open-IELTS-Setup-1.0.1.exe](https://github.com/minhiungan2608/IELTS-OPEN/releases/download/v1.0.1/Open-IELTS-Setup-1.0.1.exe) | ~122 MB |
-| **Mac chip Apple** (M1 trở lên) | [Open-IELTS-1.0.1-arm64.dmg](https://github.com/minhiungan2608/IELTS-OPEN/releases/download/v1.0.1/Open-IELTS-1.0.1-arm64.dmg) | ~120 MB |
-| **Mac chip Intel** | [Open-IELTS-1.0.1-x64.dmg](https://github.com/minhiungan2608/IELTS-OPEN/releases/download/v1.0.1/Open-IELTS-1.0.1-x64.dmg) | ~127 MB |
-| Không muốn cài | [Open-IELTS.html](https://github.com/minhiungan2608/IELTS-OPEN/releases/download/v1.0.1/Open-IELTS.html) (tải rồi bấm đúp) hoặc [bản web](https://minhiungan2608.github.io/IELTS-OPEN/) | < 1 MB |
+| **Windows** 10 / 11 (64-bit) | [Open-IELTS-Setup-1.0.2.exe](https://github.com/minhiungan2608/IELTS-OPEN/releases/download/v1.0.2/Open-IELTS-Setup-1.0.2.exe) | ~122 MB |
+| **Mac chip Apple** (M1 trở lên) | [Open-IELTS-1.0.2-arm64.dmg](https://github.com/minhiungan2608/IELTS-OPEN/releases/download/v1.0.2/Open-IELTS-1.0.2-arm64.dmg) | ~120 MB |
+| **Mac chip Intel** | [Open-IELTS-1.0.2-x64.dmg](https://github.com/minhiungan2608/IELTS-OPEN/releases/download/v1.0.2/Open-IELTS-1.0.2-x64.dmg) | ~127 MB |
+| Không muốn cài | [Open-IELTS.html](https://github.com/minhiungan2608/IELTS-OPEN/releases/download/v1.0.2/Open-IELTS.html) (tải rồi bấm đúp) hoặc [bản web](https://minhiungan2608.github.io/IELTS-OPEN/) | < 1 MB |
 
 Không biết Mac chip gì: bấm  **→ About This Mac**. Dòng **Chip: Apple …** là chip Apple, dòng **Processor: Intel …** là Intel.
 

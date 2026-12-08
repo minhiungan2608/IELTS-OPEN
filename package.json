@@ -1,7 +1,7 @@
 {
   "name": "open-ielts-runner",
   "private": false,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Local-first, offline-capable Computer-Delivered IELTS (CD-IELTS) exam runner.",
   "type": "module",
   "license": "MIT",

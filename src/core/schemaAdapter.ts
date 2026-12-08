@@ -1,5 +1,5 @@
 import { pickLibraryFields } from './classify';
-import { storeExamHtml } from './gaps';
+import { storeExamHtml, stripLocatorMarks } from './gaps';
 import type {
   CanonicalAnswerValue,
   ExamQuestion,
@@ -311,12 +311,12 @@ export function adaptExamPayload(
       (skill === 'reading' ? `Passage ${sectionNumber}` : `Part ${sectionNumber}`);
 
     const rawInstructions = asString(sec.instructions ?? sec.direction ?? sec.description);
-    const instructions = rawInstructions ? cleanInstructions(rawInstructions) : '';
+    const instructions = rawInstructions ? cleanInstructions(stripLocatorMarks(rawInstructions)) : '';
 
-    const rawPassageHtml = asString(
+    const rawPassageHtml = stripLocatorMarks(asString(
       sec.passageHtml ?? sec.passage_html ?? sec.content_html ?? sec.content,
-    );
-    const rawPassageText = asString(sec.passageText ?? sec.passage_text ?? sec.text);
+    ));
+    const rawPassageText = stripLocatorMarks(asString(sec.passageText ?? sec.passage_text ?? sec.text));
     const passageHtml = rawPassageHtml
       ? sanitizeExamHtml(rawPassageHtml)
       : rawPassageText
@@ -332,7 +332,7 @@ export function adaptExamPayload(
     const rawAudio = asString(sec.audioPath ?? sec.audio_path ?? sec.audio ?? sec.audioUrl);
     const audioPath = rawAudio ? normalizePath(rawAudio) : null;
 
-    const rawTranscript = asString(sec.transcript ?? sec.audio_script ?? sec.script);
+    const rawTranscript = stripLocatorMarks(asString(sec.transcript ?? sec.audio_script ?? sec.script));
     const transcript = rawTranscript
       ? /<(p|div|br|h[1-6]|ul|ol)\b/i.test(rawTranscript)
         ? sanitizeExamHtml(rawTranscript)

@@ -13,6 +13,12 @@ const ANSWER_KEY_ITEM = /^\s*\d+(\s*[-–]\s*\d+)?\s*Answer\s*:/i;
 const NUMBER_LABEL = /^\s*\(?(\d{1,6})\s*[.)]?\s*$/;
 const NUMBERED_BLANK = /(?:\((\d{1,2})\)|(?<![\d.,])(\d{1,2})[.)]?)\s*(?:_{3,}|\.{4,}|…{2,})/g;
 
+/** Some packs mark where each answer sits as `{[the sentence][7]}`: keep only the sentence. */
+export function stripLocatorMarks(text: string): string {
+  if (!text.includes('{[')) return text;
+  return text.replace(/\{\[/g, '').replace(/\]\s*\[[\d\s,.–-]*\]\s*\}/g, '');
+}
+
 /**
  * Import-time form: the same cleanup, with each blank stored as `<b>3</b><span></span>`, which
  * survives sanitizing and is read back by `prepareExamHtml` when the sheet is shown.
@@ -37,7 +43,7 @@ export function prepareExamHtml(
 ): { html: string; keys: string[] } {
   if (!rawHtml) return { html: '', keys: [] };
   // DOMParser documents are inert: nothing here runs or loads before sanitizing.
-  const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+  const doc = new DOMParser().parseFromString(stripLocatorMarks(rawHtml), 'text/html');
   const body = doc.body;
 
   body.querySelectorAll('li').forEach((li) => {
@@ -62,6 +68,16 @@ export function prepareExamHtml(
     } else if (/^\d{1,2}$/.test(span.textContent ?? '') && span.nextSibling?.nodeType === Node.TEXT_NODE && /^[A-Z]/.test(span.nextSibling.textContent ?? '')) {
       span.after(' ');
     }
+  });
+
+  // Same for highlighted words: "The<strong>belief</strong>that" needs its two spaces back.
+  // shortcut: a word bolded only in part ("<b>read</b>ing") would be split; none seen in packs.
+  body.querySelectorAll('strong,em,b,i').forEach((el) => {
+    const word = el.textContent ?? '';
+    if (el.children.length || !/^\p{L}.+\p{L}$/u.test(word)) return;
+    const { previousSibling: prev, nextSibling: next } = el;
+    if (prev?.nodeType === Node.TEXT_NODE && /[\p{L},;:]$/u.test(prev.textContent ?? '')) el.before(' ');
+    if (next?.nodeType === Node.TEXT_NODE && /^\p{L}{2}/u.test(next.textContent ?? '')) el.after(' ');
   });
 
   const fills = questions.filter((q) => q.kind === 'fill_blank');

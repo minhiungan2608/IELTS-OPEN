@@ -82,3 +82,20 @@ describe('import then display', () => {
     expect(prepareExamHtml(stored, test.sections[0].questions).keys).toEqual(['1']);
   });
 });
+
+describe('source markup left in packs', () => {
+  it('drops answer-location marks, including on tests already stored', () => {
+    const r = run('<p>Hi. {[In 1998 it fell.][1-6]} {[<b>Then</b> {[nested][7]}][36.]} [A] {x}</p>', []);
+    expect(r.text).toBe('Hi. In 1998 it fell. Then nested [A] {x}');
+    const test = adaptExamPayload({
+      id: 'm', skill: 'reading', title: 'm',
+      sections: [{ passage_text: '{[One.][1]}', instructions: '{[Two.][2]}', transcript: '{[Three.][3]}', questions: [{ number: 1, prompt: 'p' }] }],
+    }, { fallbackId: 'm' });
+    expect(JSON.stringify(test.sections)).not.toContain('{[');
+  });
+
+  it('restores the spaces around highlighted words only', () => {
+    const r = run('<p>The<strong>belief</strong>that day,<em>Mary Rose</em>sank; 13<sup>th</sup> the 13th<em>s</em>, <b>Rose</b>s.</p>', []);
+    expect(r.text).toBe('The belief that day, Mary Rose sank; 13th the 13ths, Roses.');
+  });
+});
