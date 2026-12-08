@@ -169,3 +169,10 @@ export function placePromptGaps(
   }
   return { html, keys };
 }
+
+/** Heading for a part; a question may itself be a range such as "25-26". */
+export function questionRangeLabel(questions: { displayNumber: string | number }[]): string {
+  if (questions.length === 0) return '';
+  const ends = (q: { displayNumber: string | number }) => String(q.displayNumber).split(/[-–\s]+/);
+  return `Questions ${ends(questions[0])[0]}–${ends(questions[questions.length - 1]).pop()}`;
+}

@@ -2,6 +2,15 @@
 
 Tải ở mục [Releases](https://github.com/minhiungan2608/IELTS-OPEN/releases). Luôn dùng bản mới nhất.
 
+## 1.0.3 (09/12/2026)
+
+- Câu "Choose TWO/THREE" được chấm đúng, mỗi đáp án đúng tính một điểm.
+- Không còn câu trống bị lặp số ở một số đề.
+- Phần giải thích đáp án không còn lẫn ký hiệu đánh dấu vị trí.
+- Tiêu đề "Questions …" hiện đúng khoảng số câu.
+
+Đề đã thêm từ trước cần thêm lại và chọn **Ghi đè đề cũ**.
+
 ## 1.0.2 (08/12/2026)
 
 - Bài đọc không còn lẫn ký hiệu đánh dấu vị trí đáp án như `{[...][7]}`.

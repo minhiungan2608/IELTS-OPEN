@@ -272,6 +272,35 @@ function splitCombinedChoice(number: string, prompt: string, answer: CanonicalAn
 }
 
 /**
+ * Two export defects: a number listed twice (an empty shell plus the real question), and
+ * "Choose TWO" listed once as 23 while the key still holds 23 and 24, which marked it wrong.
+ */
+function repairQuestions(list: unknown[], numbers: Set<string>, answers: Record<string, CanonicalAnswerValue>) {
+  const items = list.map((q) => asRecord(q) ?? {});
+  const filled = (q: Record<string, unknown>) =>
+    Boolean(asString(q.prompt ?? q.question ?? q.text ?? q.stem)) || (Array.isArray(q.options) && q.options.length > 0);
+  return items
+    .filter((q) => filled(q) || !items.some((o) => o !== q && o.number === q.number && filled(o)))
+    .map((q) => {
+      const first = asString(q.number);
+      if (!/^\d+$/.test(first) || !/multi/i.test(asString(q.question_type ?? q.type ?? q.kind))) return q;
+      const word = asString(q.prompt ?? q.question).match(/\b(TWO|THREE)\b/)?.[1];
+      const wanted = word ? (word === 'TWO' ? 2 : 3) : 0;
+      const letters: string[] = [];
+      for (let n = Number(first); letters.length < (wanted || 3); n++) {
+        const value = answers[String(n)];
+        if ((n > Number(first) && numbers.has(String(n))) || typeof value !== 'string' || !/^[A-Z]$/i.test(value.trim())) break;
+        letters.push(value.trim().toUpperCase());
+      }
+      if (letters.length < 2 || (wanted && letters.length !== wanted) || new Set(letters).size !== letters.length) return q;
+      const number = `${first}-${Number(first) + letters.length - 1}`;
+      letters.forEach((_, i) => delete answers[String(Number(first) + i)]);
+      answers[number] = letters;
+      return { ...q, number, marks: letters.length };
+    });
+}
+
+/**
  * Normalize an incoming Reading or Listening exam JSON payload (camelCase or snake_case)
  * into a validated, DOMPurify-sanitized `OpenIeltsTest`.
  */
@@ -296,6 +325,13 @@ export function adaptExamPayload(
   }
 
   const answers = normalizeAnswerMap(root.answers ?? root.answer_key ?? root.answerKey);
+
+  const listed = new Set(
+    rawSections.flatMap((sec) => {
+      const questions = asRecord(sec)?.questions;
+      return Array.isArray(questions) ? questions.map((q) => asString(asRecord(q)?.number)) : [];
+    }),
+  );
 
   let runningOrder = 1;
   const seenKeys = new Set<string>();
@@ -344,7 +380,7 @@ export function adaptExamPayload(
       ? rawImages.map((img) => normalizePath(asString(img))).filter(Boolean)
       : [];
 
-    const rawQuestions = Array.isArray(sec.questions) ? sec.questions : [];
+    const rawQuestions = repairQuestions(Array.isArray(sec.questions) ? sec.questions : [], listed, answers);
     const questions: ExamQuestion[] = rawQuestions.map((rawQ, qIdx) => {
       const q = asRecord(rawQ) ?? {};
       const qMeta = asRecord(q.metadata) ?? {};
@@ -378,7 +414,7 @@ export function adaptExamPayload(
         prompt = prompt.replace(new RegExp(`^${displayNumber}[.)]\\s+`), '');
       }
 
-      const rawExplanation = asString(q.explanation ?? qMeta.explanation);
+      const rawExplanation = stripLocatorMarks(asString(q.explanation ?? qMeta.explanation));
       let explanation = rawExplanation ? htmlToLines(rawExplanation) : undefined;
 
       const inlineAns = q.answer ?? q.correctAnswer ?? q.correct_answer;
@@ -388,7 +424,7 @@ export function adaptExamPayload(
           : asString(inlineAns);
       }
 
-      let marks: number | undefined;
+      let marks = typeof q.marks === 'number' && q.marks > 1 ? q.marks : undefined;
       const spacedKey = displayNumber.replace(/\s*[-–&]\s*/, ' ');
       if (spacedKey !== displayNumber && !(key in answers) && spacedKey in answers) {
         answers[key] = answers[spacedKey];

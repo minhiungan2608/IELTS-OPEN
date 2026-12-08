@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { prepareExamHtml } from '../core/gaps';
+import { prepareExamHtml, questionRangeLabel } from '../core/gaps';
 import { adaptExamPayload } from '../core/schemaAdapter';
 import { rewriteHtmlMediaSources } from '../core/sanitizer';
 import type { ExamQuestion } from '../types/exam';
@@ -97,5 +97,34 @@ describe('source markup left in packs', () => {
   it('restores the spaces around highlighted words only', () => {
     const r = run('<p>The<strong>belief</strong>that day,<em>Mary Rose</em>sank; 13<sup>th</sup> the 13th<em>s</em>, <b>Rose</b>s.</p>', []);
     expect(r.text).toBe('The belief that day, Mary Rose sank; 13th the 13ths, Roses.');
+  });
+});
+
+describe('export defects in packs', () => {
+  const options = ['A. a', 'B. b', 'C. c', 'D. d', 'E. e'];
+  const adapt = (questions: unknown[], answers: Record<string, string>) =>
+    adaptExamPayload({ id: 'r', skill: 'reading', title: 'r', sections: [{ questions }], answers }, { fallbackId: 'r' });
+
+  it('gives "Choose TWO" both answers and both marks', () => {
+    const t = adapt(
+      [{ number: 23, question_type: 'MULTIPLE_CHOICE_MANY', prompt: 'Which TWO?', options }, { number: 25, question_type: 'FILL_BLANK', prompt: 'x ___' }],
+      { 23: 'C', 24: 'D', 25: 'word' },
+    );
+    const [two, other] = t.sections[0].questions;
+    expect([two.displayNumber, two.kind, two.marks, two.maxSelections]).toEqual(['23-24', 'mcq_multi', 2, 2]);
+    expect(t.answers[two.key]).toEqual(['C', 'D']);
+    expect(other.displayNumber).toBe('25');
+  });
+
+  it('drops the empty twin of a number listed twice', () => {
+    const t = adapt([{ number: 1, prompt: '', options: [] }, { number: 1, prompt: 'Real', options }], { 1: 'A' });
+    expect(t.sections[0].questions.map((q) => [q.key, q.prompt])).toEqual([['1', 'Real']]);
+  });
+});
+
+describe('questionRangeLabel', () => {
+  it('uses the outer ends of ranged question numbers', () => {
+    expect(questionRangeLabel([{ displayNumber: '14' }, { displayNumber: '25-26' }])).toBe('Questions 14–26');
+    expect(questionRangeLabel([{ displayNumber: '23-24' }, { displayNumber: 26 }])).toBe('Questions 23–26');
   });
 });

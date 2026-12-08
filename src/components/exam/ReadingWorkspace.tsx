@@ -9,7 +9,7 @@ import type {
   TextHighlight,
 } from '../../types/exam';
 import { rewriteHtmlMediaSources } from '../../core/sanitizer';
-import { escapeHtml, prepareExamHtml } from '../../core/gaps';
+import { escapeHtml, prepareExamHtml, questionRangeLabel } from '../../core/gaps';
 import { HighlightablePane } from './HighlightablePane';
 import { QuestionList } from './QuestionList';
 
@@ -61,12 +61,7 @@ export function ReadingWorkspace({
     };
   }, [section.passageHtml, section.questions, mediaUrls]);
 
-  const qRangeLabel =
-    section.questions.length > 0
-      ? `Questions ${section.questions[0].displayNumber}–${
-          section.questions[section.questions.length - 1].displayNumber
-        }`
-      : '';
+  const qRangeLabel = questionRangeLabel(section.questions);
 
   const highlightProps = {
     highlights,

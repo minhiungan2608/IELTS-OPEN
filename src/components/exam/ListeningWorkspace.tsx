@@ -11,7 +11,7 @@ import type {
 } from '../../types/exam';
 import { rewriteHtmlMediaSources, sanitizeExamHtml } from '../../core/sanitizer';
 import { AudioPlayer } from './AudioPlayer';
-import { escapeHtml, prepareExamHtml } from '../../core/gaps';
+import { escapeHtml, prepareExamHtml, questionRangeLabel } from '../../core/gaps';
 import { HighlightablePane } from './HighlightablePane';
 import { QuestionList } from './QuestionList';
 import { SpeechPlayer } from './SpeechPlayer';
@@ -154,12 +154,7 @@ export function ListeningWorkspace({
 
   const canShowTranscript = (mode === 'practice' || readOnly) && Boolean(transcriptHtml);
 
-  const qRangeLabel =
-    section.questions.length > 0
-      ? `Questions ${section.questions[0].displayNumber}–${
-          section.questions[section.questions.length - 1].displayNumber
-        }`
-      : '';
+  const qRangeLabel = questionRangeLabel(section.questions);
 
   const questionSheet = (
     <div
