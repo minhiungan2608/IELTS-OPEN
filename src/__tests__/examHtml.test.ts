@@ -120,6 +120,28 @@ describe('export defects in packs', () => {
     const t = adapt([{ number: 1, prompt: '', options: [] }, { number: 1, prompt: 'Real', options }], { 1: 'A' });
     expect(t.sections[0].questions.map((q) => [q.key, q.prompt])).toEqual([['1', 'Real']]);
   });
+
+  it('keeps one copy of a sheet listed twice, with its choices', () => {
+    const t = adapt(
+      [{ number: 1, prompt: 'Q1', options }, { number: 2, prompt: '' }, { number: 1, prompt: 'Q1' }, { number: 2, prompt: '' }],
+      { 1: 'A', 2: 'word' },
+    );
+    expect(t.sections[0].questions.map((q) => [q.key, q.options.length])).toEqual([['1', 5], ['2', 0]]);
+  });
+
+  it('cleans damaged locator marks and stray bold from explanations', () => {
+    const t = adapt(
+      [{ number: 1, prompt: 'p', explanation: '<p>Bước 1</p><p>: **đọc**</p><p>[[one][3]] {[two][12}} three][1]}</p>' }],
+      { 1: 'x' },
+    );
+    expect(t.sections[0].questions[0].explanation).toBe('Bước 1: đọc\none two three');
+  });
+
+  it('joins punctuation and quotes stranded on their own lines', () => {
+    const explanation = 'thế kỷ 18\n?\nlà\n"\nđiều kiện,\nđã có\n".\nBước 2:\nĐọc "\nBia\n".';
+    const t = adapt([{ number: 1, prompt: 'p', explanation }], { 1: 'x' });
+    expect(t.sections[0].questions[0].explanation).toBe('thế kỷ 18?\nlà "điều kiện, đã có".\nBước 2:\nĐọc "Bia".');
+  });
 });
 
 describe('questionRangeLabel', () => {

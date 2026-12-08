@@ -15,8 +15,10 @@ const NUMBERED_BLANK = /(?:\((\d{1,2})\)|(?<![\d.,])(\d{1,2})[.)]?)\s*(?:_{3,}|\
 
 /** Some packs mark where each answer sits as `{[the sentence][7]}`: keep only the sentence. */
 export function stripLocatorMarks(text: string): string {
-  if (!text.includes('{[')) return text;
-  return text.replace(/\{\[/g, '').replace(/\]\s*\[[\d\s,.–-]*\]\s*\}/g, '');
+  // closers also arrive damaged: `][7}}`, `][7]]`
+  const closer = /\]\s*\[[\d\s,.–-]*[\]}]\s*[\]}]/g;
+  if (!text.includes('{[') && text.search(closer) < 0) return text;
+  return text.replace(/\{\[|\[\[/g, '').replace(closer, '');
 }
 
 /**

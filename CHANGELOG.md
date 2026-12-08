@@ -2,6 +2,14 @@
 
 Tải ở mục [Releases](https://github.com/minhiungan2608/IELTS-OPEN/releases). Luôn dùng bản mới nhất.
 
+## 1.0.4 (09/12/2026)
+
+- Đề liệt kê mỗi câu hai lần giờ chỉ hiện một lần.
+- Lời giải thích đáp án xuống dòng theo từng bước, dễ đọc hơn.
+- Dọn ký hiệu thừa trong lời giải thích.
+
+Đề đã thêm từ trước cần thêm lại và chọn **Ghi đè đề cũ**.
+
 ## 1.0.3 (09/12/2026)
 
 - Câu "Choose TWO/THREE" được chấm đúng, mỗi đáp án đúng tính một điểm.

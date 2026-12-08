@@ -279,8 +279,20 @@ function repairQuestions(list: unknown[], numbers: Set<string>, answers: Record<
   const items = list.map((q) => asRecord(q) ?? {});
   const filled = (q: Record<string, unknown>) =>
     Boolean(asString(q.prompt ?? q.question ?? q.text ?? q.stem)) || (Array.isArray(q.options) && q.options.length > 0);
+  const prompt = (q: Record<string, unknown>) => asString(q.prompt ?? q.question ?? q.text ?? q.stem);
+  const choices = (q: Record<string, unknown>) => (Array.isArray(q.options) ? q.options.length : 0);
+  const redundant = (q: Record<string, unknown>, i: number) =>
+    q.number !== undefined &&
+    items.some(
+      (o, j) =>
+        j !== i &&
+        o.number === q.number &&
+        ((!filled(q) && filled(o)) ||
+          // the whole sheet listed twice: keep the copy that still has its choices
+          (prompt(o) === prompt(q) && (choices(o) > choices(q) || (choices(o) === choices(q) && j < i)))),
+    );
   return items
-    .filter((q) => filled(q) || !items.some((o) => o !== q && o.number === q.number && filled(o)))
+    .filter((q, i) => !redundant(q, i))
     .map((q) => {
       const first = asString(q.number);
       if (!/^\d+$/.test(first) || !/multi/i.test(asString(q.question_type ?? q.type ?? q.kind))) return q;
@@ -298,6 +310,16 @@ function repairQuestions(list: unknown[], numbers: Set<string>, answers: Record<
       answers[number] = letters;
       return { ...q, number, marks: letters.length };
     });
+}
+
+/** Exported explanations drop punctuation and quotes onto lines of their own. */
+function tidyExplanation(text: string): string {
+  return text
+    .replace(/\*\*/g, '')
+    .replace(/\n+(?=[?.,;:!)]|["”][.,;])/g, '')
+    .replace(/\n+(["“])\n+/g, ' $1')
+    .replace(/( ["“])\n+/g, '$1')
+    .replace(/,\n+(?=\p{Ll})/gu, ', ');
 }
 
 /**
@@ -415,7 +437,7 @@ export function adaptExamPayload(
       }
 
       const rawExplanation = stripLocatorMarks(asString(q.explanation ?? qMeta.explanation));
-      let explanation = rawExplanation ? htmlToLines(rawExplanation) : undefined;
+      let explanation = rawExplanation ? tidyExplanation(htmlToLines(rawExplanation)) : undefined;
 
       const inlineAns = q.answer ?? q.correctAnswer ?? q.correct_answer;
       if (inlineAns !== undefined && inlineAns !== null && !(key in answers)) {

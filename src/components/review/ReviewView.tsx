@@ -251,7 +251,7 @@ export function ReviewView({
                           {formatVal(r.correctAnswer)}
                         </span>
                         {r.explanation && (
-                          <p className="mt-1 text-xs leading-relaxed text-[#526173]">
+                          <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-[#526173]">
                             {r.explanation}
                           </p>
                         )}
