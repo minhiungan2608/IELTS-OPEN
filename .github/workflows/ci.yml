@@ -1,0 +1,35 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:single
+
+      - name: start.bat serves the app (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          BROWSER: none
+        run: |
+          $p = Start-Process cmd.exe -ArgumentList '/c start.bat' -PassThru
+          $ok = $false
+          foreach ($i in 1..60) {
+            Start-Sleep 2
+            try { if ((Invoke-WebRequest http://localhost:5173 -UseBasicParsing).Content -match 'Open IELTS') { $ok = $true; break } } catch {}
+          }
+          taskkill /T /F /PID $p.Id
+          if (-not $ok) { throw 'start.bat did not serve the app' }

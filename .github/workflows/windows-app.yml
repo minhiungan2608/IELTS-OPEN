@@ -1,0 +1,31 @@
+name: Windows app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  # Builds the installer, installs it silently and drives the installed app.
+  install-and-use:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist
+      - shell: pwsh
+        run: |
+          Start-Process (Get-Item installers\*.exe) -ArgumentList '/S' -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Open IELTS.exe' | Select-Object -First 1
+          if (-not $app) { throw 'The installer left no app behind.' }
+          node scripts/smoke-app.mjs $app.FullName
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-result
+          path: |
+            smoke.png
+            installers/*.exe

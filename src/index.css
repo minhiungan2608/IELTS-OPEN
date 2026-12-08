@@ -1,0 +1,397 @@
+@import "tailwindcss";
+
+:root {
+  /* Calm Academic Daylight Palette (Eye-friendly, zero harsh glare) */
+  --ui-bg: #f3f5f8;
+  --ui-surface: #ffffff;
+  --ui-surface-subtle: #f8fafc;
+  --ui-border: #dbe2ea;
+  --ui-border-strong: #c2cdd9;
+  --ui-ink: #1a2433;
+  --ui-ink-muted: #526173;
+  --ui-cobalt: #1a4e8a;
+  --ui-cobalt-hover: #133c6d;
+  --ui-cobalt-soft: #edf4fc;
+  --ui-emerald: #1c6b43;
+  --ui-emerald-soft: #eaf6ef;
+  --ui-crimson: #b9382c;
+  --ui-crimson-soft: #fdf1f0;
+
+  /* No web fonts: the app is offline. Every fallback below covers Vietnamese diacritics. */
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-reading: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-serif-opt: 'Source Serif 4', 'Times New Roman', 'Noto Serif', serif;
+}
+
+body {
+  font-family: var(--font-ui);
+  background-color: var(--ui-bg);
+  color: var(--ui-ink);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keyboard users always see where they are */
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--exam-accent, var(--ui-cobalt));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================================================
+   CD-IELTS Exam Room — 4 Eye-Comfort Themes
+   1. light        : Official Inspera-inspired soft daylight paper
+   2. sepia        : Warm e-reader paper for marathon reading comfort
+   3. dark         : Low-glare slate dark mode for night study
+   4. yellow-black : Official IDP/BC high-contrast accessibility mode
+   ======================================================================== */
+
+.exam-theme-light {
+  --exam-bg: #eef2f6;
+  --exam-surface: #fcfcfd;
+  --exam-surface-muted: #f4f6f9;
+  --exam-topbar-bg: #ffffff;
+  --exam-topbar-fg: #182330;
+  --exam-topbar-border: #d5dde7;
+  --exam-border: #d8e0e9;
+  --exam-text: #1c2733;
+  --exam-text-muted: #536375;
+  --exam-accent: #1a4e8a;
+  --exam-accent-soft: #eaf2fb;
+  --exam-accent-fg: #ffffff;
+  --exam-input-bg: #ffffff;
+  --exam-input-border: #7c8ea4;
+  --exam-correct: #1c6b43;
+  --exam-correct-soft: #eaf6ef;
+  --exam-flag: #b9382c;
+  --exam-flag-soft: #fdf1f0;
+  --exam-hl-yellow: #fff08a;
+  --exam-hl-yellow-fg: #182330;
+  --exam-hl-green: #b9f1ce;
+  --exam-hl-green-fg: #142b1e;
+  --exam-hl-pink: #ffd1df;
+  --exam-hl-pink-fg: #331822;
+}
+
+.exam-theme-sepia {
+  --exam-bg: #ebe4d5;
+  --exam-surface: #f8f4ea;
+  --exam-surface-muted: #f0eadc;
+  --exam-topbar-bg: #f5efe2;
+  --exam-topbar-fg: #2b251c;
+  --exam-topbar-border: #d8ceb8;
+  --exam-border: #dcd2bd;
+  --exam-text: #2a241b;
+  --exam-text-muted: #655b4b;
+  --exam-accent: #1f4f7a;
+  --exam-accent-soft: #e6eef5;
+  --exam-accent-fg: #ffffff;
+  --exam-input-bg: #fdfbf5;
+  --exam-input-border: #8c7f63;
+  --exam-correct: #246844;
+  --exam-correct-soft: #e6f2ea;
+  --exam-flag: #a93b2d;
+  --exam-flag-soft: #f7eae6;
+  --exam-hl-yellow: #f7e07e;
+  --exam-hl-yellow-fg: #262016;
+  --exam-hl-green: #b7e4c2;
+  --exam-hl-green-fg: #1a2c1f;
+  --exam-hl-pink: #f4c4cf;
+  --exam-hl-pink-fg: #311a20;
+}
+
+.exam-theme-dark {
+  --exam-bg: #0f141b;
+  --exam-surface: #161d26;
+  --exam-surface-muted: #1c2531;
+  --exam-topbar-bg: #111720;
+  --exam-topbar-fg: #eaf0f6;
+  --exam-topbar-border: #283444;
+  --exam-border: #2a3647;
+  --exam-text: #e6edf5;
+  --exam-text-muted: #98a8bc;
+  --exam-accent: #5fa0eb;
+  --exam-accent-soft: rgba(95, 160, 235, 0.16);
+  --exam-accent-fg: #0b121a;
+  --exam-input-bg: #10161e;
+  --exam-input-border: #627a96;
+  --exam-correct: #4cc284;
+  --exam-correct-soft: rgba(76, 194, 132, 0.15);
+  --exam-flag: #ef7467;
+  --exam-flag-soft: rgba(239, 116, 103, 0.16);
+  --exam-hl-yellow: rgba(250, 204, 21, 0.30);
+  --exam-hl-yellow-fg: #fef9c3;
+  --exam-hl-green: rgba(74, 222, 128, 0.26);
+  --exam-hl-green-fg: #dcfce7;
+  --exam-hl-pink: rgba(251, 113, 133, 0.30);
+  --exam-hl-pink-fg: #ffe4e6;
+}
+
+.exam-theme-yellow-black {
+  --exam-bg: #000000;
+  --exam-surface: #070707;
+  --exam-surface-muted: #121200;
+  --exam-topbar-bg: #000000;
+  --exam-topbar-fg: #ffe600;
+  --exam-topbar-border: #5e5600;
+  --exam-border: #5e5600;
+  --exam-text: #ffe600;
+  --exam-text-muted: #d1bd42;
+  --exam-accent: #ffe600;
+  --exam-accent-soft: rgba(255, 230, 0, 0.16);
+  --exam-accent-fg: #000000;
+  --exam-input-bg: #000000;
+  --exam-input-border: #ffe600;
+  --exam-correct: #6eff9c;
+  --exam-correct-soft: rgba(110, 255, 156, 0.15);
+  --exam-flag: #ff9933;
+  --exam-flag-soft: rgba(255, 153, 51, 0.18);
+  --exam-hl-yellow: #ffe600;
+  --exam-hl-yellow-fg: #000000;
+  --exam-hl-green: #7dffb0;
+  --exam-hl-green-fg: #000000;
+  --exam-hl-pink: #ff9ec9;
+  --exam-hl-pink-fg: #000000;
+}
+
+/* Ergonomic Font Size Scale */
+.exam-font-standard {
+  --exam-prose-size: 16.5px;
+  --exam-prose-leading: 1.78;
+  --exam-ui-size: 15px;
+}
+
+.exam-font-large {
+  --exam-prose-size: 18.5px;
+  --exam-prose-leading: 1.82;
+  --exam-ui-size: 16.5px;
+}
+
+.exam-font-xlarge {
+  --exam-prose-size: 21px;
+  --exam-prose-leading: 1.86;
+  --exam-ui-size: 18.5px;
+}
+
+/* Comfortable Academic Reading Typography (68ch max measure, generous breathing room) */
+.exam-prose {
+  font-family: var(--font-reading);
+  font-size: var(--exam-prose-size);
+  line-height: var(--exam-prose-leading);
+  color: var(--exam-text);
+  letter-spacing: 0.004em;
+}
+
+.exam-prose-serif {
+  font-family: var(--font-serif-opt);
+}
+
+.exam-prose h1,
+.exam-prose h2,
+.exam-prose h3,
+.exam-prose h4 {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  color: var(--exam-text);
+  margin-top: 1.25em;
+  margin-bottom: 0.6em;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+}
+
+.exam-prose h1,
+.exam-prose h2 {
+  font-size: 1.35em;
+  margin-top: 0;
+}
+
+.exam-prose p {
+  margin-bottom: 1.05em;
+}
+
+.exam-prose ul,
+.exam-prose ol {
+  margin: 0.6em 0 1em 1.4em;
+}
+
+.exam-prose ul {
+  list-style-type: disc;
+}
+
+.exam-prose ol {
+  list-style-type: decimal;
+}
+
+.exam-prose li {
+  margin-bottom: 0.35em;
+}
+
+.exam-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.1em 0;
+  font-family: var(--font-ui);
+  font-size: 0.9em;
+}
+
+.exam-prose td h2 {
+  margin-bottom: 0.3em;
+}
+
+.exam-prose th,
+.exam-prose td {
+  border: 1px solid var(--exam-border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.exam-prose th {
+  background-color: var(--exam-surface-muted);
+  font-weight: 600;
+}
+
+.exam-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin: 0.9rem 0;
+  border: 1px solid var(--exam-border);
+}
+
+/* Zero-Shift, High-Contrast CD-IELTS Highlights & Notes */
+.exam-prose ::selection,
+.exam-question-text ::selection {
+  background-color: rgba(26, 78, 138, 0.22);
+}
+
+.exam-theme-dark .exam-prose ::selection,
+.exam-theme-dark .exam-question-text ::selection {
+  background-color: rgba(95, 160, 235, 0.36);
+}
+
+.exam-theme-yellow-black .exam-prose ::selection,
+.exam-theme-yellow-black .exam-question-text ::selection {
+  background-color: #ffe600;
+  color: #000000;
+}
+
+mark.ielts-hl {
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+  padding: 0.05em 0;
+  border-radius: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  cursor: pointer;
+  transition: filter 120ms ease;
+}
+
+mark.ielts-hl:hover {
+  filter: brightness(0.95);
+}
+
+mark.ielts-hl-yellow {
+  background-color: var(--exam-hl-yellow);
+  color: var(--exam-hl-yellow-fg);
+}
+
+mark.ielts-hl-green {
+  background-color: var(--exam-hl-green);
+  color: var(--exam-hl-green-fg);
+}
+
+mark.ielts-hl-pink {
+  background-color: var(--exam-hl-pink);
+  color: var(--exam-hl-pink-fg);
+}
+
+mark.ielts-hl-has-note {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--exam-flag);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* Yellow-on-black highlights are bright: a black note underline stays visible */
+.exam-theme-yellow-black mark.ielts-hl-has-note {
+  text-decoration-color: #000000;
+}
+
+.exam-question-text {
+  font-size: var(--exam-ui-size);
+  line-height: 1.85;
+  color: var(--exam-text);
+  white-space: pre-line;
+}
+
+.exam-prose table .exam-gap-input {
+  width: 7rem;
+}
+
+.exam-gap-input {
+  width: 11rem;
+  max-width: 100%;
+  margin: 0 0.25rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--exam-input-border);
+  border-radius: 4px;
+  background: var(--exam-input-bg);
+  color: var(--exam-text);
+  font: 500 var(--exam-ui-size) / 1.7 var(--font-ui);
+}
+
+.exam-gap-input:focus {
+  outline: none;
+  border-color: var(--exam-accent);
+  box-shadow: 0 0 0 1px var(--exam-accent);
+}
+
+/* Calm Scrollbars */
+.exam-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.exam-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.exam-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--exam-border);
+  border-radius: 9999px;
+}
+
+/* CD-IELTS Split-Screen Divider */
+.resize-handle {
+  width: 8px;
+  background-color: var(--exam-bg);
+  border-left: 1px solid var(--exam-border);
+  border-right: 1px solid var(--exam-border);
+  transition: background-color 140ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+}
+
+.resize-handle:hover,
+.resize-handle[data-resize-handle-active] {
+  background-color: var(--exam-accent-soft);
+}
