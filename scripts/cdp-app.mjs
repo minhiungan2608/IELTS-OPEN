@@ -4,7 +4,9 @@ import { spawn } from 'node:child_process';
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function launch(exe, profile, port = 9340) {
-  const proc = spawn(exe, [`--remote-debugging-port=${port}`, `--user-data-dir=${profile}`], { stdio: 'ignore' });
+  // A window hidden behind other apps is throttled by default, which stalls scripted input.
+  const awake = ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'];
+  const proc = spawn(exe, [`--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, ...awake], { stdio: 'ignore' });
   // A failed check must not leave a window holding the debugging port.
   process.once('exit', () => proc.kill());
   let target;

@@ -342,7 +342,12 @@ mark.ielts-hl-has-note {
 }
 
 .exam-prose table .exam-gap-input {
-  width: 7rem;
+  width: 6.5rem;
+}
+
+/* Wide completion tables scroll inside their own box instead of being cut off */
+.exam-prose td {
+  overflow-wrap: anywhere;
 }
 
 .exam-gap-input {

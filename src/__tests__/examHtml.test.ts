@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { prepareExamHtml } from '../core/gaps';
+import { adaptExamPayload } from '../core/schemaAdapter';
+import { rewriteHtmlMediaSources } from '../core/sanitizer';
+import type { ExamQuestion } from '../types/exam';
+
+const q = (n: number, key = String(n)) => ({ key, displayNumber: key, kind: 'fill_blank' }) as ExamQuestion;
+const run = (html: string, questions: ExamQuestion[]) => {
+  const out = prepareExamHtml(html, questions);
+  const dom = new DOMParser().parseFromString(out.html, 'text/html').body;
+  return { ...out, dom, text: dom.textContent!.replace(/\s+/g, ' ').trim() };
+};
+
+describe('prepareExamHtml', () => {
+  it('puts a box where the source had a typing field, without repeating the number', () => {
+    const r = run('<table><tr><td><span><span>1</span><input type="text"/></span> on Saturdays</td><td><input type="text" placeholder="2"/></td></tr></table>', [q(1), q(2)]);
+    expect(r.keys).toEqual(['1', '2']);
+    expect(r.dom.querySelectorAll('td [data-gap]')).toHaveLength(2);
+    expect(r.text).toBe('on Saturdays');
+  });
+
+  it('never shows the answer key bundled under a table', () => {
+    const r = run('<p>Notes</p><ul><li><b>1</b>Answer:<span>Yaris</span><div>Listen from hereExplain</div></li><li><b>2-3</b>Answer: <span>B</span></li></ul><table><tr><td>Example Answer: Robbery</td></tr></table>', [q(1)]);
+    expect(r.text).toBe('NotesExample Answer: Robbery');
+    expect(r.dom.querySelector('ul')).toBeNull();
+  });
+
+  it('removes a choice answer and its explanation but keeps worked examples', () => {
+    const r = run('<p>Q22</p><div><span>Answer:<span>C</span></span><div><div>Listen from hereExplain</div><div>because</div></div></div><div>Answer: Double room</div>', []);
+    expect(r.text).toBe('Q22Answer: Double room');
+  });
+
+  it('handles numbered markers and blanks', () => {
+    const r = run('<p>from<b>3</b><span></span><br/><i></i>Listen from here</p><ul><li>inside a <strong>(4) _____</strong></li><li>the 5 ...... of</li></ul>', [q(3), q(4), q(5)]);
+    expect(r.keys).toEqual(['3', '4', '5']);
+    expect(r.text).toBe('frominside a the of');
+  });
+
+  it('matches database-id numbering through the field name', () => {
+    const r = run('<table><tr><td><input name="number_219700" placeholder="26" type="text"/></td></tr></table>', [q(26, '219700')]);
+    expect(r.keys).toEqual(['219700']);
+  });
+
+  it('keeps unmatched blanks visible and drops dropdown option lists', () => {
+    const r = run('<table><tr><td>a<input type="text" placeholder="9"/></td><td><select><option>A</option><option>B</option></select></td></tr></table>', [q(1)]);
+    expect(r.keys).toEqual([]);
+    expect(r.text).toBe('a___');
+  });
+
+  it('keeps letter and number labels apart from their text', () => {
+    const r = run('<div><span>A</span><span>B</span><span>C</span></div> <div><span>15</span><span>New car park</span></div> <div><span>D</span><input type="radio"/><span>one</span></div> <div><span>16</span>Pitch</div>', []);
+    expect(r.text).toBe('A B C 15 New car park D one 16 Pitch');
+  });
+
+  it('removes a copied answer sheet', () => {
+    const r = run('<p>Keep</p><section><h2>Answer sheet</h2><ol><li>1.<input type="text"/></li></ol></section>', [q(1)]);
+    expect(r.text).toBe('Keep');
+    expect(r.keys).toEqual([]);
+  });
+});
+
+describe('missing pictures', () => {
+  it('says so instead of showing a broken or empty image', () => {
+    const html = rewriteHtmlMediaSources('<img src="media/map.png"><img alt="x"><img src="data:image/png;base64,AA==">', () => null);
+    expect(html.match(/Gói đề thiếu ảnh/g)).toHaveLength(2);
+    expect(html).toContain('data:image/png');
+  });
+});
+
+describe('import then display', () => {
+  it('keeps boxes and drops the answer key through the whole round trip', () => {
+    const test = adaptExamPayload({
+      id: 't', skill: 'listening', title: 't',
+      sections: [{
+        passage_html: '<table><tr><td>Time <span><span>1</span><input type="text"/></span></td></tr></table><ul><li><b>1</b>Answer:<span>noon</span></li></ul>',
+        questions: [{ number: 1, question_type: 'fill_in_blank', prompt: 'Time 1 ___' }],
+      }],
+      answers: { 1: 'noon' },
+    }, { fallbackId: 't' });
+    const stored = test.sections[0].passageHtml;
+    expect(stored).not.toContain('noon');
+    expect(prepareExamHtml(stored, test.sections[0].questions).keys).toEqual(['1']);
+  });
+});

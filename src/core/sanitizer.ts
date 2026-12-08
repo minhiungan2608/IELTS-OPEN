@@ -109,12 +109,16 @@ export function rewriteHtmlMediaSources(
   if (!sanitizedHtml || !sanitizedHtml.includes('<img')) return sanitizedHtml;
   const parser = new DOMParser();
   const doc = parser.parseFromString(sanitizedHtml, 'text/html');
-  const imgs = doc.querySelectorAll('img[src]');
-  imgs.forEach((img) => {
+  doc.querySelectorAll('img').forEach((img) => {
     const orig = img.getAttribute('src') ?? '';
-    const resolved = urlLookup(orig);
+    const resolved = orig && urlLookup(orig);
     if (resolved) {
       img.setAttribute('src', resolved);
+    } else if (!/^(data:|blob:)/i.test(orig)) {
+      // A web address (blocked offline) or a file the pack never shipped
+      const note = doc.createElement('p');
+      note.textContent = '⚠ Gói đề thiếu ảnh này.';
+      img.replaceWith(note);
     }
   });
   return doc.body.innerHTML;

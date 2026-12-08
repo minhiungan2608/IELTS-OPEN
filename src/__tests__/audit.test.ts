@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { placeHtmlGaps, placePromptGaps } from '../core/gaps';
+import { prepareExamHtml, placePromptGaps } from '../core/gaps';
 import { sanitizeExamHtml, stripHtmlToText } from '../core/sanitizer';
 import { adaptExamPayload } from '../core/schemaAdapter';
 import { gradeExamAttempt } from '../core/grading';
@@ -19,8 +19,8 @@ describe('answer boxes', () => {
 
   it('fills note markers in order only when the counts match', () => {
     const html = '<p>a<span></span>.. b<span></span></p>';
-    expect(placeHtmlGaps(html, [q('7'), q('8')]).keys).toEqual(['7', '8']);
-    expect(placeHtmlGaps(html, [q('7')])).toEqual({ html, keys: [] });
+    expect(prepareExamHtml(html, [q('7'), q('8')]).keys).toEqual(['7', '8']);
+    expect(prepareExamHtml(html, [q('7')]).keys).toEqual([]);
   });
 });
 

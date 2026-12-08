@@ -8,8 +8,8 @@ import type {
   OpenIeltsTest,
   TextHighlight,
 } from '../../types/exam';
-import { rewriteHtmlMediaSources, sanitizeExamHtml } from '../../core/sanitizer';
-import { escapeHtml } from '../../core/gaps';
+import { rewriteHtmlMediaSources } from '../../core/sanitizer';
+import { escapeHtml, prepareExamHtml } from '../../core/gaps';
 import { HighlightablePane } from './HighlightablePane';
 import { QuestionList } from './QuestionList';
 
@@ -50,13 +50,16 @@ export function ReadingWorkspace({
   onUpdateHighlight,
   onDeleteHighlight,
 }: ReadingWorkspaceProps) {
-  const sanitizedPassageHtml = useMemo(() => {
-    const clean = sanitizeExamHtml(section.passageHtml);
-    return rewriteHtmlMediaSources(clean, (src) => {
-      const norm = src.replace(/\\/g, '/').replace(/^\.\//, '');
-      return mediaUrls.get(norm) ?? mediaUrls.get(norm.split('/').pop() ?? '') ?? null;
-    });
-  }, [section.passageHtml, mediaUrls]);
+  const notes = useMemo(() => {
+    const prepared = prepareExamHtml(section.passageHtml, section.questions);
+    return {
+      keys: prepared.keys,
+      html: rewriteHtmlMediaSources(prepared.html, (src) => {
+        const norm = src.replace(/\\/g, '/').replace(/^\.\//, '');
+        return mediaUrls.get(norm) ?? mediaUrls.get(norm.split('/').pop() ?? '') ?? null;
+      }),
+    };
+  }, [section.passageHtml, section.questions, mediaUrls]);
 
   const qRangeLabel =
     section.questions.length > 0
@@ -81,10 +84,10 @@ export function ReadingWorkspace({
         mediaUrls.get(clean) ??
         mediaUrls.get(clean.split('/').pop() ?? '') ??
         (rel.startsWith('data:') ? rel : undefined);
-      if (found) urls.push(found);
+      if (found && !notes.html.includes(found)) urls.push(found);
     }
     return urls;
-  }, [section.imagePaths, mediaUrls]);
+  }, [section.imagePaths, mediaUrls, notes.html]);
 
   return (
     <div className="min-h-0 flex-1 overflow-hidden">
@@ -128,11 +131,19 @@ export function ReadingWorkspace({
             style={{ backgroundColor: 'var(--exam-surface)' }}
           >
             <article className="mx-auto max-w-[68ch]">
-              {sanitizedPassageHtml ? (
+              {notes.html ? (
                 <HighlightablePane
                   key={`reading-passage-${section.sectionNumber}`}
                   paneId={`reading-passage-${section.sectionNumber}`}
-                  html={sanitizedPassageHtml}
+                  html={notes.html}
+                  gaps={{
+                    keys: notes.keys,
+                    questions: section.questions,
+                    answers,
+                    disabled: readOnly,
+                    onChange: onAnswerChange,
+                    onFocus: onFocusQuestion,
+                  }}
                   highlights={highlights}
                   readOnly={readOnly}
                   serif={serifPassage}

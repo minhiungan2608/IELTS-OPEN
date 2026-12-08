@@ -1,4 +1,5 @@
 import { pickLibraryFields } from './classify';
+import { storeExamHtml } from './gaps';
 import type {
   CanonicalAnswerValue,
   ExamQuestion,
@@ -428,7 +429,8 @@ export function adaptExamPayload(
       sectionNumber,
       title: secTitle,
       instructions,
-      passageHtml,
+      // Typing fields must be read before sanitizing removes them
+      passageHtml: rawPassageHtml ? storeExamHtml(rawPassageHtml, questions) : passageHtml,
       passageText,
       audioPath,
       transcript,

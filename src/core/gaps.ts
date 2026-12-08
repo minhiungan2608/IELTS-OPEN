@@ -1,4 +1,5 @@
 import type { ExamQuestion } from '../types/exam';
+import { sanitizeExamHtml } from './sanitizer';
 
 export const BLANK_SOURCE = '_{3,}|\\.{4,}|…{2,}';
 
@@ -8,25 +9,118 @@ export function escapeHtml(text: string): string {
 
 const gapSpan = (key: string) => `<span data-gap="${escapeHtml(key)}"></span>`;
 
+const ANSWER_KEY_ITEM = /^\s*\d+(\s*[-–]\s*\d+)?\s*Answer\s*:/i;
+const NUMBER_LABEL = /^\s*\(?(\d{1,6})\s*[.)]?\s*$/;
+const NUMBERED_BLANK = /(?:\((\d{1,2})\)|(?<![\d.,])(\d{1,2})[.)]?)\s*(?:_{3,}|\.{4,}|…{2,})/g;
+
 /**
- * Notes / table completion: empty `<span></span>` markers in the (already sanitized) HTML become
- * answer boxes, matched in document order. Applied only when the counts agree exactly.
+ * Import-time form: the same cleanup, with each blank stored as `<b>3</b><span></span>`, which
+ * survives sanitizing and is read back by `prepareExamHtml` when the sheet is shown.
  */
-export function placeHtmlGaps(
-  html: string,
+export function storeExamHtml(rawHtml: string, questions: ExamQuestion[]): string {
+  return prepareExamHtml(rawHtml, questions, (key) => {
+    const number = questions.find((q) => q.key === key)?.displayNumber ?? key;
+    return `<b>${escapeHtml(number)}</b><span></span>`;
+  }).html;
+}
+
+/**
+ * Exam HTML often arrives as a copy of a whole web page. Remove what must not be on the sheet
+ * (the answer key, a second answer sheet) and turn every kind of blank into one answer box:
+ * typing fields, `3<span></span>` markers and `(4) ____`. Returns sanitized HTML plus the keys
+ * of the questions that now have a box.
+ */
+export function prepareExamHtml(
+  rawHtml: string,
   questions: ExamQuestion[],
+  box: (key: string) => string = gapSpan,
 ): { html: string; keys: string[] } {
+  if (!rawHtml) return { html: '', keys: [] };
+  // DOMParser documents are inert: nothing here runs or loads before sanitizing.
+  const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+  const body = doc.body;
+
+  body.querySelectorAll('li').forEach((li) => {
+    if (!ANSWER_KEY_ITEM.test(li.textContent ?? '')) return;
+    const list = li.parentElement;
+    li.remove();
+    if (list && /^(UL|OL)$/.test(list.tagName) && !list.querySelector('li')) list.remove();
+  });
+  // Choice questions carry theirs as `Answer: C` followed by an "Explain" panel.
+  body.querySelectorAll('div').forEach((div) => {
+    const text = div.textContent ?? '';
+    if (/^\s*Answer\s*:/i.test(text) && /Explain/.test(text)) div.remove();
+  });
+  body.querySelectorAll('h1,h2,h3').forEach((h) => {
+    if (/^\s*answer sheet\s*$/i.test(h.textContent ?? '')) h.closest('section')?.remove();
+  });
+
+  // Letter and number labels were spaced by the source page's CSS: keep "15 New car park" apart.
+  body.querySelectorAll('span').forEach((span) => {
+    if (/^(\d{1,2}|[A-J])$/.test(span.textContent ?? '') && span.nextElementSibling === span.nextSibling && span.nextSibling && span.nextElementSibling?.tagName !== 'BR' && !(span.nextElementSibling?.tagName === 'INPUT' && span.nextElementSibling.getAttribute('type') !== 'radio') && !(span.nextElementSibling?.tagName === 'SPAN' && !span.nextElementSibling.textContent && !span.nextElementSibling.children.length)) {
+      span.after(' ');
+    } else if (/^\d{1,2}$/.test(span.textContent ?? '') && span.nextSibling?.nodeType === Node.TEXT_NODE && /^[A-Z]/.test(span.nextSibling.textContent ?? '')) {
+      span.after(' ');
+    }
+  });
+
   const fills = questions.filter((q) => q.kind === 'fill_blank');
-  const marker = /<span>\s*<\/span>(?:\.{2,}|…+)?/g;
-  if (fills.length === 0 || (html.match(marker)?.length ?? 0) !== fills.length) {
-    return { html, keys: [] };
+  const keys: string[] = [];
+  const take = (...ids: Array<string | undefined>) => {
+    for (const id of ids) {
+      const owner = id && fills.find((q) => !keys.includes(q.key) && (q.displayNumber === id || q.key === id));
+      if (owner) return `[[gap:${keys.push(owner.key) - 1}]]`;
+    }
+    return null;
+  };
+  /** The "3" printed just before a blank; the box shows the number itself. */
+  const labelBefore = (el: Element) => {
+    let prev: ChildNode | null = el.previousSibling;
+    while (prev && !prev.textContent?.trim()) prev = prev.previousSibling;
+    const num = prev?.textContent?.match(NUMBER_LABEL)?.[1];
+    return num ? { node: prev as ChildNode, num } : null;
+  };
+  const place = (el: Element, ...extra: Array<string | undefined>) => {
+    const label = labelBefore(el);
+    const token = take(...[extra[0], label?.num, extra[1]]);
+    if (!token) return false;
+    if (label && fills.some((q) => q.key === keys[keys.length - 1] && q.displayNumber === label.num)) label.node.remove();
+    el.replaceWith(token);
+    return true;
+  };
+
+  body.querySelectorAll('select').forEach((el) => el.remove());
+  body.querySelectorAll('input').forEach((el) => {
+    if (!['', 'text'].includes(el.getAttribute('type') ?? '')) return;
+    const placeholder = el.getAttribute('placeholder')?.trim();
+    const id = el.getAttribute('name')?.match(/(\d+)$/)?.[1];
+    if (!place(el, placeholder, id)) el.replaceWith('___');
+  });
+  body.querySelectorAll('span:empty').forEach((el) => {
+    if (labelBefore(el)) place(el);
+  });
+
+  const walker = doc.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+  const texts: Text[] = [];
+  while (walker.nextNode()) texts.push(walker.currentNode as Text);
+  for (const node of texts) {
+    node.data = node.data.replace(NUMBERED_BLANK, (all, a, b) => take(a ?? b) ?? all);
   }
-  let i = 0;
+
+  let html = sanitizeExamHtml(body.innerHTML);
+  // Packs whose blanks are bare empty spans, matched in order when the counts agree.
+  if (keys.length === 0 && fills.length > 0) {
+    const marker = /<span>\s*<\/span>(?:\.{2,}|…+)?/g;
+    if ((html.match(marker)?.length ?? 0) === fills.length) {
+      html = html.replace(marker, () => take(fills[keys.length].key)!);
+    }
+  }
+  if (keys.length > 0) {
+    html = html.replace(/(<br\s*\/?>\s*)?(<i>\s*<\/i>\s*)?Listen from here/g, '');
+  }
   return {
-    html: html
-      .replace(marker, () => gapSpan(fills[i++].key))
-      .replace(/(<br\s*\/?>\s*)?(<i>\s*<\/i>\s*)?Listen from here/g, ''),
-    keys: fills.map((q) => q.key),
+    html: html.replace(/\[\[gap:(\d+)\]\]/g, (all, i) => (keys[Number(i)] !== undefined ? box(keys[Number(i)]) : all)),
+    keys,
   };
 }
 

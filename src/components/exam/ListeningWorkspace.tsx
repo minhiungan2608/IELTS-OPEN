@@ -11,7 +11,7 @@ import type {
 } from '../../types/exam';
 import { rewriteHtmlMediaSources, sanitizeExamHtml } from '../../core/sanitizer';
 import { AudioPlayer } from './AudioPlayer';
-import { escapeHtml, placeHtmlGaps } from '../../core/gaps';
+import { escapeHtml, prepareExamHtml } from '../../core/gaps';
 import { HighlightablePane } from './HighlightablePane';
 import { QuestionList } from './QuestionList';
 import { SpeechPlayer } from './SpeechPlayer';
@@ -120,14 +120,16 @@ export function ListeningWorkspace({
     return sanitizeExamHtml(htmlReady);
   }, [section.transcript]);
 
-  const contextHtml = useMemo(() => {
-    if (!section.passageHtml) return '';
-    const clean = sanitizeExamHtml(section.passageHtml);
-    return rewriteHtmlMediaSources(clean, (src) => {
-      const norm = src.replace(/\\/g, '/').replace(/^\.\//, '');
-      return mediaUrls.get(norm) ?? mediaUrls.get(norm.split('/').pop() ?? '') ?? null;
-    });
-  }, [section.passageHtml, mediaUrls]);
+  const notes = useMemo(() => {
+    const prepared = prepareExamHtml(section.passageHtml, section.questions);
+    return {
+      keys: prepared.keys,
+      html: rewriteHtmlMediaSources(prepared.html, (src) => {
+        const norm = src.replace(/\\/g, '/').replace(/^\.\//, '');
+        return mediaUrls.get(norm) ?? mediaUrls.get(norm.split('/').pop() ?? '') ?? null;
+      }),
+    };
+  }, [section.passageHtml, section.questions, mediaUrls]);
 
   const highlightProps = {
     highlights,
@@ -137,11 +139,6 @@ export function ListeningWorkspace({
     onDeleteHighlight,
   };
 
-  const notes = useMemo(
-    () => placeHtmlGaps(contextHtml, section.questions),
-    [contextHtml, section.questions],
-  );
-
   const sectionImageUrls = useMemo(() => {
     const urls: string[] = [];
     for (const rel of section.imagePaths) {
@@ -150,10 +147,10 @@ export function ListeningWorkspace({
         mediaUrls.get(clean) ??
         mediaUrls.get(clean.split('/').pop() ?? '') ??
         (rel.startsWith('data:') ? rel : undefined);
-      if (found) urls.push(found);
+      if (found && !notes.html.includes(found)) urls.push(found);
     }
     return urls;
-  }, [section.imagePaths, mediaUrls]);
+  }, [section.imagePaths, mediaUrls, notes.html]);
 
   const canShowTranscript = (mode === 'practice' || readOnly) && Boolean(transcriptHtml);
 
@@ -170,7 +167,7 @@ export function ListeningWorkspace({
       className="exam-scroll h-full overflow-y-auto px-5 py-6 sm:px-9"
       style={{ backgroundColor: 'var(--exam-surface)' }}
     >
-      <div className="mx-auto max-w-[70ch]">
+      <div className={`mx-auto ${notes.html.includes('<table') ? 'max-w-[110ch]' : 'max-w-[70ch]'}`}>
         <div
           className="mb-4 border-b pb-3.5"
           style={{ borderColor: 'var(--exam-border)' }}
@@ -220,7 +217,7 @@ export function ListeningWorkspace({
           </div>
         )}
 
-        {contextHtml && (
+        {notes.html && (
           <div
             className="exam-scroll mb-5 overflow-x-auto rounded-lg border px-5 py-4"
             style={{
