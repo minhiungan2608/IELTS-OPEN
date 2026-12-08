@@ -1,55 +1,96 @@
-# Open IELTS Runner (Listening & Reading)
+<div align="center">
 
-A clean-room, open-source, **100% local-first / offline-capable** web simulator modeled on the official **Computer-Delivered IELTS (CD-IELTS)** exam room for **Academic Reading** and **Listening**.
+# Open IELTS
 
-Drop your own `.json`, `.zip`, `.ielts`, or unzipped exam folders directly into the browser — everything is parsed, stored in local IndexedDB, played offline, and auto-graded on your own device with zero backend servers.
+**Phòng luyện IELTS Listening và Reading giống thi trên máy, chạy ngay trên máy bạn, không cần mạng.**
 
-## Cài và chạy
+[![Phiên bản](https://img.shields.io/github/v/release/minhiungan2608/IELTS-OPEN?label=phi%C3%AAn%20b%E1%BA%A3n&color=1A4E8A)](https://github.com/minhiungan2608/IELTS-OPEN/releases/latest)
+[![Lượt tải](https://img.shields.io/github/downloads/minhiungan2608/IELTS-OPEN/total?label=l%C6%B0%E1%BB%A3t%20t%E1%BA%A3i&color=1C6B43)](https://github.com/minhiungan2608/IELTS-OPEN/releases)
+[![CI](https://github.com/minhiungan2608/IELTS-OPEN/actions/workflows/ci.yml/badge.svg)](https://github.com/minhiungan2608/IELTS-OPEN/actions/workflows/ci.yml)
+[![Windows app](https://github.com/minhiungan2608/IELTS-OPEN/actions/workflows/windows-app.yml/badge.svg)](https://github.com/minhiungan2608/IELTS-OPEN/actions/workflows/windows-app.yml)
+![Nền tảng](https://img.shields.io/badge/Windows%20%7C%20macOS-offline-555)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Vào mục **Releases**, tải bộ cài rồi mở:
+[Tải về](#tải-về) · [Cách dùng](#cách-dùng) · [Bản web](https://minhiungan2608.github.io/IELTS-OPEN/) · [Có gì mới](CHANGELOG.md) · [Báo lỗi](https://github.com/minhiungan2608/IELTS-OPEN/issues)
 
-| Máy | File | Lần mở đầu |
+<img src="docs/reading.png" alt="Phòng thi Reading: bài đọc bên trái, câu hỏi bên phải" width="860">
+
+</div>
+
+## Tải về
+
+Bản mới nhất: **1.0.1**. Chọn đúng một file theo máy của bạn:
+
+| Máy của bạn | Bấm để tải | Dung lượng |
 |---|---|---|
-| Windows | `Open-IELTS-Setup-<phiên bản>.exe` | Bấm **More info → Run anyway** |
-| Mac chip Apple (M1 trở lên) | `Open-IELTS-<phiên bản>-arm64.dmg` | **System Settings → Privacy & Security → Open Anyway** |
-| Mac chip Intel | `Open-IELTS-<phiên bản>-x64.dmg` | Như trên |
+| **Windows** 10 / 11 (64-bit) | [Open-IELTS-Setup-1.0.1.exe](https://github.com/minhiungan2608/IELTS-OPEN/releases/download/v1.0.1/Open-IELTS-Setup-1.0.1.exe) | ~122 MB |
+| **Mac chip Apple** (M1 trở lên) | [Open-IELTS-1.0.1-arm64.dmg](https://github.com/minhiungan2608/IELTS-OPEN/releases/download/v1.0.1/Open-IELTS-1.0.1-arm64.dmg) | ~120 MB |
+| **Mac chip Intel** | [Open-IELTS-1.0.1-x64.dmg](https://github.com/minhiungan2608/IELTS-OPEN/releases/download/v1.0.1/Open-IELTS-1.0.1-x64.dmg) | ~127 MB |
+| Không muốn cài | [Open-IELTS.html](https://github.com/minhiungan2608/IELTS-OPEN/releases/download/v1.0.1/Open-IELTS.html) (tải rồi bấm đúp) hoặc [bản web](https://minhiungan2608.github.io/IELTS-OPEN/) | < 1 MB |
 
-Cảnh báo hiện ra vì bộ cài chưa được ký bằng chứng chỉ trả phí. Mở app, kéo file zip hoặc cả thư mục đề vào cửa sổ là xong. Chi tiết và kịch bản video: [HUONG_DAN.md](HUONG_DAN.md).
+Không biết Mac chip gì: bấm  **→ About This Mac**. Dòng **Chip: Apple …** là chip Apple, dòng **Processor: Intel …** là Intel.
 
-Cách chạy từ mã nguồn:
+### Cài đặt
 
-1. Cài [Node.js](https://nodejs.org) bản LTS (20 trở lên).
-2. Trên trang GitHub của dự án, bấm **Code → Download ZIP**, rồi giải nén.
-3. Mở file chạy trong thư mục vừa giải nén:
-   - **Windows:** bấm đúp `start.bat`.
-   - **macOS:** bấm đúp `start.command`. Nếu bị chặn, vào **System Settings → Privacy & Security → Open Anyway**.
-   - **Linux / terminal:** chạy `npm install`, sau đó `npm start`.
-4. Trình duyệt mở `http://localhost:5173`. Kéo thả file đề vào trang để luyện. Giữ cửa sổ terminal mở trong lúc làm bài.
+Bộ cài chưa được ký bằng chứng chỉ trả phí nên máy sẽ cảnh báo ở **lần mở đầu tiên**.
 
-Lần chạy đầu cần mạng để tải thư viện. Các lần sau chạy offline.
+**Windows**
+1. Bấm đúp file `.exe`.
+2. Hiện "Windows protected your PC" thì bấm **More info → Run anyway**.
+3. App tự cài và mở. Lần sau mở từ biểu tượng **Open IELTS**.
 
-Đề, bài làm dở và kết quả nằm trong trình duyệt của bạn, gắn với địa chỉ `localhost:5173`. Đổi trình duyệt hoặc xoá dữ liệu trang web sẽ không còn thấy chúng. Nếu báo cổng 5173 đang bận, hãy đóng cửa sổ terminal cũ.
+**macOS**
+1. Mở file `.dmg`, kéo **Open IELTS** vào **Applications**.
+2. Mở app. Nếu bị chặn, bấm **Done**.
+3. Vào **System Settings → Privacy & Security**, kéo xuống, bấm **Open Anyway**.
 
-## Key Features
+## Cách dùng
 
-- **Authentic CD-IELTS Workspace (Listening & Reading):**
-  - **Reading:** Resizable split-screen layout (`68ch` max reading column on the left, flowing un-boxed CD-IELTS question sheet on the right) with 3-color text highlighter + inline study notes.
-  - **Listening:** Integrated top audio ribbon with offline IndexedDB `Blob` playback, `0.75x–1.5x` speed control, locked Exam Track mode (or `±5s` seeking + split-screen highlightable Transcript in Practice Mode).
-  - **Bottom Inspera Navigator:** Part tabs (`Part 1`, `Part 2`, ...), flat numbered question tiles (unanswered / answered / active / flagged), and `Prev` / `Next` stepping buttons.
-- **4 Eye-Comfort Themes & Typography Controls:**
-  - Switch instantly via the **Display** menu on the top bar: **Light**, **Soft Sepia**, **Slate Dark**, and **High-Contrast Yellow-on-Black**.
-  - 3 comfortable text sizes (**Normal**, **Large**, **Extra Large**) plus a **Clean Sans / Book Serif** reading font toggle (preferences saved locally).
-- **Flexible Local Import (`JSZip` + `Dexie` IndexedDB):**
-  - Import standalone Reading `.json` files, bundled Listening `.ielts` / `.zip` packages (containing JSON + `media/*.mp3` audio), unzipped folders (`Upload Folder`), or multi-test bulk `.zip` packs.
-  - Smart duplicate detection (`Skip` or `Overwrite`) and XSS sanitization via `DOMPurify`.
-- **Automatic Grading & Review:**
-  - Instant official 40-question IELTS Band Score calculation (with proportional partial-test scaling) and full Passage / Transcript / Highlight review.
-- **2 Built-in Original Demos:**
-  - Try the complete experience immediately with an original 12-question **Academic Reading Demo** and a 2-part **Listening Demo** (read aloud by your browser's installed English voice, with transcripts).
+1. **Thêm đề:** kéo file `.zip` hoặc cả thư mục đã giải nén vào cửa sổ app. Cũng có thể bấm **Chọn file zip** / **Chọn thư mục**.
+2. **Chọn đề:** app tự xếp vào **Cambridge**, **Vol**, **Recent** (theo tháng) và **Khác**.
+3. **Chọn chế độ:** **Exam Mode** giống thi thật; **Practice Mode** cho tạm dừng, tua audio, xem đáp án.
+4. **Làm bài:** bôi đen chữ để highlight hoặc ghi chú; vào **Display** để đổi màu nền và cỡ chữ.
+5. **Nộp bài:** bấm **Submit** để xem điểm, band ước tính, đáp án và giải thích.
 
-## Exam Package Format (`.ielts` / `.zip` / `.json`)
+Thoát giữa chừng bài vẫn được lưu; mở lại bấm **Làm tiếp**. App không kèm sẵn đề thi, chỉ có 2 đề mẫu tự soạn để thử.
 
-### Reading (Standalone `.json` or `.zip` if diagrams exist)
+<img src="docs/library.png" alt="Thư viện đề của app" width="860">
+
+## Câu hỏi thường gặp
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Đề báo **Thiếu audio** | Thêm file `.zip` / `.ielts` / thư mục có kèm MP3, không thêm riêng file `.json`. |
+| **Gói đề thiếu ảnh này** | Gói đề không kèm file ảnh. Xin lại gói đầy đủ. |
+| Vừa lên bản mới, bảng vẫn hiện sai | Thêm lại gói đề, chọn **Ghi đè đề cũ**. |
+| Đề nằm hết ở **Đề lẻ** | Gói đề thiếu `catalog.csv`. |
+| Đề và bài làm lưu ở đâu | Trên máy bạn. Không gửi đi đâu cả. |
+
+Gặp lỗi khác: mở [Issues](https://github.com/minhiungan2608/IELTS-OPEN/issues), ghi rõ hệ điều hành, phiên bản và kèm ảnh chụp màn hình.
+
+---
+
+# Dành cho người soạn đề và lập trình viên
+
+## Thư viện tự xếp đề
+
+App xếp đề vào **Cambridge**, **Vol**, **Recent** (theo tháng) và **Khác**. Thông tin lấy theo thứ tự:
+
+1. File `.csv` hoặc `catalog.json` đi kèm gói đề, mỗi dòng một đề:
+   ```csv
+   original_id,book_title,test_number,part_number,exam_date,clean_title
+   my-test-01,Cambridge IELTS 18,2,1,,Holiday booking
+   my-test-02,,,,2026-07-11,Museum tour
+   ```
+   `original_id` (hoặc `id`) phải trùng `id` trong file đề.
+2. Các trường cùng tên ngay trong file đề.
+3. Tên đề và tên thư mục: `Cambridge 18`, `Cam 18`, `Vol 7`, `Test 2`, `11-07-2026` (ngày-tháng-năm), `April 2026`.
+
+Đề không có ngày thì app không tự đặt ngày. Zip chứa nhiều `.ielts`/`.zip` con được mở thêm một lớp.
+
+## Định dạng file đề
+
+### Reading (`.json`, hoặc `.zip` nếu có hình)
 ```json
 {
   "id": "my-reading-test-01",
@@ -75,7 +116,7 @@ Lần chạy đầu cần mạng để tải thư viện. Các lần sau chạy 
 }
 ```
 
-### Listening (`.ielts` / `.zip` archive or folder with audio)
+### Listening (`.ielts` / `.zip` hoặc thư mục có audio)
 ```text
 my-listening-test.ielts (standard ZIP archive)
 ├── test.json          # Listening JSON referencing "audioPath": "media/part1.mp3"
@@ -84,35 +125,22 @@ my-listening-test.ielts (standard ZIP archive)
     └── part2.mp3
 ```
 
-## Thư viện tự xếp đề
+## Chạy từ mã nguồn
 
-App xếp đề vào **Cambridge**, **Vol**, **Recent** (theo tháng) và **Khác**. Thông tin lấy theo thứ tự:
-
-1. File `.csv` hoặc `catalog.json` đi kèm gói đề, mỗi dòng một đề:
-   ```csv
-   original_id,book_title,test_number,part_number,exam_date,clean_title
-   my-test-01,Cambridge IELTS 18,2,1,,Holiday booking
-   my-test-02,,,,2026-07-11,Museum tour
-   ```
-   `original_id` (hoặc `id`) phải trùng `id` trong file đề.
-2. Các trường cùng tên ngay trong file đề.
-3. Tên đề và tên thư mục: `Cambridge 18`, `Cam 18`, `Vol 7`, `Test 2`, `11-07-2026` (ngày-tháng-năm), `April 2026`.
-
-Đề không có ngày thì app không tự đặt ngày. Zip chứa nhiều `.ielts`/`.zip` con được mở thêm một lớp.
-
-## Local Development
+Cần [Node.js](https://nodejs.org) 20 trở lên.
 
 ```bash
 npm install
-npm run dev      # Start local dev server (http://localhost:5173)
-npm test         # Run Vitest unit test suite
-npm run app      # Open the desktop app from source
-npm run dist     # Build installers into installers/
-npm run build    # Type-check & build static bundle (base: './')
+npm run dev      # http://localhost:5173
+npm test         # Vitest
+npm run app      # mở app desktop từ mã nguồn
+npm run dist     # build bộ cài vào installers/
 ```
+
+Công nghệ: React 19, TypeScript, Vite, Tailwind CSS, Dexie (IndexedDB), JSZip, DOMPurify, Electron.
 
 ## License
 
-MIT — Bring your own study materials. No copyrighted test content is included in this repository. Only use and share exam material you have the right to use.
+[MIT](LICENSE). Không có nội dung đề thi bản quyền trong repo này. Chỉ dùng và chia sẻ đề bạn có quyền sử dụng.
 
-This is an independent project, not affiliated with or endorsed by the owners of the IELTS test.
+Dự án độc lập, không liên kết và không được bảo chứng bởi chủ sở hữu kỳ thi IELTS.
