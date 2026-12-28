@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { collectReferencedMediaPaths, normalizePath } from './mediaPaths';
 import type {
   ExamAttempt,
   OpenIeltsTest,
@@ -35,9 +36,21 @@ export async function saveTestWithMedia(
   await database.transaction('rw', database.tests, database.mediaBlobs, async () => {
     await database.tests.put(test);
     if (blobs.length > 0) {
-      await database.mediaBlobs.where('testId').equals(test.id).delete();
+      // An update may carry only some of the files: keep stored ones the test still uses.
+      const incoming = new Set(blobs.map((item) => normalizePath(item.relativePath.trim())));
+      const kinds = new Set(blobs.map((item) => item.mediaType));
+      const used = new Set(collectReferencedMediaPaths(test).map((ref) => ref.path));
+      await database.mediaBlobs
+        .where('testId')
+        .equals(test.id)
+        .filter(
+          (row) =>
+            incoming.has(row.relativePath) ||
+            (kinds.has(row.mediaType) && !used.has(row.relativePath)),
+        )
+        .delete();
       const records: StoredMediaBlob[] = blobs.map((item) => {
-        const norm = item.relativePath.trim().replace(/\\/g, '/').replace(/^\.\//, '');
+        const norm = normalizePath(item.relativePath.trim());
         return {
           key: makeMediaKey(test.id, norm),
           testId: test.id,

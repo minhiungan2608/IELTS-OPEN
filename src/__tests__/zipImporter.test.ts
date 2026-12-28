@@ -1,7 +1,7 @@
 import JSZip from 'jszip';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { OpenIeltsDatabase, getTestMediaBlobs } from '../core/db';
-import { commitImportScan, scanImportedFiles } from '../core/zipImporter';
+import { commitImportScan, importFailureReason, scanImportedFiles } from '../core/zipImporter';
 
 function makeJsonFile(name: string, obj: unknown): File {
   return new File([JSON.stringify(obj)], name, { type: 'application/json' });
@@ -102,6 +102,27 @@ describe('zipImporter', () => {
     expect(storedBlobs).toHaveLength(1);
     expect(storedBlobs[0].mediaType).toBe('audio');
     expect(storedBlobs[0].sizeBytes).toBe(fakeMp3.byteLength);
+  });
+
+  it('keeps stored audio when an update brings only the picture, and drops files no longer used', async () => {
+    const exam = (extra: object) => JSON.stringify({
+      id: 'unit-l-2', skill: 'listening', title: 'Map Test', answers: { '1': 'A' },
+      sections: [{ sectionNumber: 1, title: 'Part 1', audioPath: '/media/a.mp3', passageHtml: '<p><img src="media/fig.png"></p>',
+        questions: [{ number: 1, kind: 'fill_blank', prompt: 'Room: ___' }], ...extra }],
+    });
+    const mp3 = new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0]);
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+    const first = await makeZipFile('a.zip', { 'test.json': exam({ image_paths: ['media/old.png'] }), 'media/a.mp3': mp3, 'media/old.png': png, 'media/fig.png': png });
+    await commitImportScan(await scanImportedFiles([first], { database: testDb }), 'overwrite', { database: testDb });
+    const second = await makeZipFile('b.zip', { 'test.json': exam({ image_paths: ['media/map.png'] }), 'media/map.png': png });
+    await commitImportScan(await scanImportedFiles([second], { database: testDb }), 'overwrite', { database: testDb });
+    const paths = (await getTestMediaBlobs('unit-l-2', testDb)).map((b) => b.relativePath).sort();
+    expect(paths).toEqual(['media/a.mp3', 'media/fig.png', 'media/map.png']);
+  });
+
+  it('explains a full disk in plain words', () => {
+    expect(importFailureReason(new DOMException('x', 'QuotaExceededError'))).toMatch(/hết chỗ lưu/);
+    expect(importFailureReason(new Error('bad zip'))).toBe('bad zip');
   });
 
   it('imports a bulk .zip with Reading & Listening while cleanly skipping Writing/Speaking and flagging bad extensions', async () => {

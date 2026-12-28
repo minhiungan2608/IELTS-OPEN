@@ -19,7 +19,7 @@ import type {
   TextHighlight,
 } from '../../types/exam';
 import { db, getTestMediaBlobs } from '../../core/db';
-import { gradeExamAttempt } from '../../core/grading';
+import { countAnswered, countQuestions, gradeExamAttempt } from '../../core/grading';
 import { ExamTopBar } from './ExamTopBar';
 import { ExamBottomNav } from './ExamBottomNav';
 import { ReadingWorkspace } from './ReadingWorkspace';
@@ -189,22 +189,14 @@ export function ExamRunner({ test, onExit, onSubmitted }: ExamRunnerProps) {
   }, [stage, timerPaused]);
 
   const totalQuestions = useMemo(
-    () => test.sections.reduce((acc, s) => acc + s.questions.length, 0),
+    () => test.sections.reduce((acc, s) => acc + countQuestions(s.questions), 0),
     [test.sections],
   );
 
-  const answeredCount = useMemo(() => {
-    let count = 0;
-    for (const sec of test.sections) {
-      for (const q of sec.questions) {
-        const val = answers[q.key];
-        if (Array.isArray(val) ? val.length > 0 : Boolean(val?.trim())) {
-          count += 1;
-        }
-      }
-    }
-    return count;
-  }, [test.sections, answers]);
+  const answeredCount = useMemo(
+    () => test.sections.reduce((acc, s) => acc + countAnswered(s.questions, answers), 0),
+    [test.sections, answers],
+  );
 
   const handleAnswerChange = useCallback((key: string, val: CanonicalAnswerValue) => {
     setAnswers((prev) => ({ ...prev, [key]: val }));

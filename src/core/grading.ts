@@ -1,5 +1,6 @@
 import type {
   CanonicalAnswerValue,
+  ExamQuestion,
   GradingSummary,
   IeltsSkill,
   OpenIeltsTest,
@@ -25,27 +26,53 @@ export function normalizeAnswerToken(raw: string): string {
  * Expand optional parenthetical words in official IELTS answer keys:
  *   "(the) ground crew" -> ["ground crew", "the ground crew"]
  *   "color / colour"    -> ["color", "colour"]
+ *   "29(th)"            -> ["29", "29th"]
  */
 export function expandAcceptedAnswers(expected: CanonicalAnswerValue): string[] {
   const rawList = Array.isArray(expected) ? expected : [expected];
   const variants = new Set<string>();
 
-  for (const item of rawList) {
-    // Split alternative answers separated by "/" or ";"
-    const parts = item.split(/\s*(?:\/|;|\bor\b)\s*/i).filter(Boolean);
-    for (const part of parts) {
-      const fullNorm = normalizeAnswerToken(part.replace(/[()]/g, ' '));
-      if (fullNorm) variants.add(fullNorm);
+  const add = (text: string) => {
+    const norm = normalizeAnswerToken(text);
+    if (norm) variants.add(norm);
+  };
 
-      // Variant with optional parenthetical tokens omitted
+  for (const item of rawList.flatMap((raw) => raw.split('|'))) {
+    // The key as written also counts: "23/07/1970", "10 or more"
+    add(item);
+
+    // Split alternative answers separated by "/", ";" or "or"; dates and "10 or more" stay whole
+    const isDate = /^\s*\d{1,4}\/\d{1,2}\/\d{1,4}\s*$/.test(item);
+    const parts = isDate ? [item] : item.split(/\s*(?:\/|;|\bor\b(?!\s+(?:more|less)\b))\s*/i);
+    for (const part of parts) {
+      add(part.replace(/[()]/g, ' '));
+
       if (/\([^)]+\)/.test(part)) {
-        const omitted = normalizeAnswerToken(part.replace(/\([^)]*\)/g, ' '));
-        if (omitted) variants.add(omitted);
+        // Optional words left out: "(the) crew", "colo(u)r"
+        add(part.replace(/(\p{L})\([^)\s]*\)(?=\p{L})/gu, '$1').replace(/\([^)]*\)/g, ' '));
+        // An ending in brackets joins its word: "animal(s)", "29(th)"
+        add(part.replace(/(\S)\(([^)\s]+)\)/g, '$1$2').replace(/[()]/g, ' '));
       }
     }
   }
 
   return Array.from(variants);
+}
+
+/** Question count as printed on the paper: a combined "19-20" entry counts as two. */
+export function countQuestions(questions: ExamQuestion[]): number {
+  return questions.reduce((sum, q) => sum + (q.marks ?? 1), 0);
+}
+
+export function countAnswered(
+  questions: ExamQuestion[],
+  answers: Record<string, CanonicalAnswerValue>,
+): number {
+  return questions.reduce((sum, q) => {
+    const value = answers[q.key];
+    const given = Array.isArray(value) ? value.length : value?.trim() ? 1 : 0;
+    return sum + Math.min(given, q.marks ?? 1);
+  }, 0);
 }
 
 /**
@@ -186,18 +213,12 @@ export function gradeExamAttempt(
   for (const section of test.sections) {
     for (const q of section.questions) {
       const userVal = userAnswers[q.key] ?? '';
-      const hasUserVal = Array.isArray(userVal)
-        ? userVal.length > 0
-        : userVal.trim().length > 0;
-
       const expected = test.answers[q.key];
       const hasExpected =
         expected !== undefined &&
         (Array.isArray(expected) ? expected.length > 0 : expected.trim().length > 0);
 
-      if (!hasUserVal) {
-        unansweredCount += q.marks ?? 1;
-      }
+      unansweredCount += (q.marks ?? 1) - countAnswered([q], userAnswers);
 
       let correct: boolean | null = null;
       if (hasExpected) {
@@ -206,7 +227,7 @@ export function gradeExamAttempt(
         correct = isAnswerCorrect(userVal, expected, q.kind === 'mcq_multi');
         if (marks > 1) {
           // One mark per right letter
-          const right = [expected].flat().map(normalizeAnswerToken);
+          const right = (Array.isArray(expected) ? expected : expected.split(/[,/\s]+/)).map(normalizeAnswerToken);
           correctCount += [userVal].flat().filter((v) => right.includes(normalizeAnswerToken(v))).length;
         } else if (correct) {
           correctCount += 1;

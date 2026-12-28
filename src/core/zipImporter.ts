@@ -7,6 +7,7 @@ import type {
   ParsedBundleItem,
 } from '../types/exam';
 import { type CatalogRow, parseCatalog, pickLibraryFields } from './classify';
+import { collectReferencedMediaPaths, normalizePath } from './mediaPaths';
 import { db, type OpenIeltsDatabase, saveTestWithMedia } from './db';
 import { adaptExamCollection, UnsupportedSkillError } from './schemaAdapter';
 
@@ -52,10 +53,6 @@ interface MediaEntry {
   basename: string;
   mediaType: 'audio' | 'image';
   loadBlob: () => Promise<Blob>;
-}
-
-function normalizePath(raw: string): string {
-  return raw.replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '');
 }
 
 async function readFileAsText(file: File): Promise<string> {
@@ -109,40 +106,6 @@ function isIgnoredSystemFile(path: string): boolean {
     getBasename(norm) === '.DS_Store' ||
     getBasename(norm) === 'Thumbs.db'
   );
-}
-
-/**
- * Collect all relative media paths referenced anywhere inside an OpenIeltsTest
- * (audioPath, imagePaths, mediaFiles, and inline `<img src="...">` tags).
- */
-function collectReferencedMediaPaths(test: OpenIeltsTest): Array<{ path: string; mediaType: 'audio' | 'image' }> {
-  const found = new Map<string, 'audio' | 'image'>();
-
-  for (const ref of test.mediaFiles) {
-    found.set(normalizePath(ref.relativePath), ref.mediaType);
-  }
-  for (const sec of test.sections) {
-    if (sec.audioPath && !sec.audioPath.startsWith('http') && !sec.audioPath.startsWith('data:')) {
-      found.set(normalizePath(sec.audioPath), 'audio');
-    }
-    for (const img of sec.imagePaths) {
-      if (img && !img.startsWith('http') && !img.startsWith('data:')) {
-        found.set(normalizePath(img), 'image');
-      }
-    }
-    if (sec.passageHtml && sec.passageHtml.includes('<img')) {
-      const imgSrcRe = /<img[^>]+src=["']([^"']+)["']/gi;
-      let match: RegExpExecArray | null;
-      while ((match = imgSrcRe.exec(sec.passageHtml)) !== null) {
-        const src = match[1];
-        if (src && !src.startsWith('http') && !src.startsWith('data:') && !src.startsWith('blob:')) {
-          found.set(normalizePath(src), 'image');
-        }
-      }
-    }
-  }
-
-  return Array.from(found.entries()).map(([path, mediaType]) => ({ path, mediaType }));
 }
 
 /**
@@ -353,7 +316,7 @@ async function parseZipArchive(
       phase: 'extracting',
       current: i + 1,
       total: jsonEntries.length,
-      label: `Extracting ${getBasename(path)} (${i + 1}/${jsonEntries.length})`,
+      label: `Đang giải nén ${getBasename(path)} (${i + 1}/${jsonEntries.length})`,
     });
 
     try {
@@ -475,7 +438,7 @@ export async function scanImportedFiles(
       phase: 'scanning',
       current: 0,
       total: archiveFiles.length,
-      label: `Opening ${archive.name}...`,
+      label: `Đang mở ${archive.name}...`,
     });
     const res = await parseZipArchive(archive, catalog, onProgress);
     parsedItems.push(...res.items);
@@ -490,7 +453,7 @@ export async function scanImportedFiles(
       phase: 'extracting',
       current: i + 1,
       total: standaloneJsonFiles.length,
-      label: `Reading ${file.name} (${i + 1}/${standaloneJsonFiles.length})`,
+      label: `Đang đọc ${file.name} (${i + 1}/${standaloneJsonFiles.length})`,
     });
     try {
       const text = await readFileAsText(file);
@@ -612,11 +575,19 @@ export async function commitImportScan(
       phase: 'saving',
       current: i + 1,
       total: toWrite.length,
-      label: `Saving "${item.test.title}" (${i + 1}/${toWrite.length})`,
+      label: `Đang lưu "${item.test.title}" (${i + 1}/${toWrite.length})`,
     });
     await saveTestWithMedia(item.test, item.mediaBlobs, database);
     savedTests.push(item.test);
   }
 
   return { savedTests, skippedCount };
+}
+
+/** What the import window says when saving fails; a full disk is the usual cause with audio packs. */
+export function importFailureReason(err: unknown): string {
+  if (/quota/i.test(String(err))) {
+    return 'Máy hoặc trình duyệt đã hết chỗ lưu. Xóa bớt đề cũ hoặc giải phóng ổ đĩa rồi thêm lại.';
+  }
+  return err instanceof Error ? err.message : 'Không thêm được đề, chưa rõ lý do.';
 }

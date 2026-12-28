@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { ExamAttempt, IeltsSkill, OpenIeltsTest } from '../../types/exam';
 import { formatExamDate, groupTests, type LibraryInfo, type Shelf } from '../../core/classify';
+import { countQuestions } from '../../core/grading';
 import { DropzonePanel } from '../import/DropzonePanel';
 
 const SHELVES: Array<{ id: 'all' | Shelf; label: string }> = [
@@ -119,7 +120,8 @@ export function LibraryDashboard({
 
   const renderRow = (test: OpenIeltsTest, info: LibraryInfo) => {
     const isReading = test.skill === 'reading';
-    const totalQuestions = test.sections.reduce((acc, s) => acc + s.questions.length, 0);
+    const totalQuestions = test.sections.reduce((acc, s) => acc + countQuestions(s.questions), 0);
+    const missingPassage = isReading && test.sections.some((s) => !s.passageHtml && !s.passageText);
     const latestAttempt = latestAttemptByTest.get(test.id);
     const hasAudio = audioReadyIds.has(test.id);
     const isConfirmingDelete = pendingDeleteId === test.id;
@@ -180,6 +182,16 @@ export function LibraryDashboard({
                               Thiếu audio
                             </span>
                           ))}
+
+                        {missingPassage && (
+                          <span
+                            className="inline-flex items-center gap-1 rounded bg-[#FDF1F0] px-2 py-0.5 text-[11px] font-medium text-[#B9382C]"
+                            title="Thêm lại file đề có kèm bài đọc"
+                          >
+                            <BookOpen className="h-3 w-3" />
+                            Thiếu bài đọc
+                          </span>
+                        )}
 
                         {latestAttempt?.status === 'submitted' &&
                           latestAttempt.bandScore !== null && (

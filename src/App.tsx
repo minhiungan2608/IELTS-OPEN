@@ -9,6 +9,7 @@ import { clearAllLocalData, db, deleteTestCascade } from './core/db';
 import {
   commitImportScan,
   type ImportProgress,
+  importFailureReason,
   scanImportedFiles,
 } from './core/zipImporter';
 import {
@@ -80,7 +81,7 @@ export default function App() {
         phase: 'scanning',
         current: 0,
         total: files.length,
-        label: 'Scanning files...',
+        label: 'Đang đọc file...',
       });
 
       try {
@@ -115,7 +116,7 @@ export default function App() {
           errors: [
             {
               fileName: files[0]?.name ?? 'Import',
-              reason: err instanceof Error ? err.message : 'Unexpected import failure.',
+              reason: importFailureReason(err),
             },
           ],
         });
@@ -131,7 +132,7 @@ export default function App() {
         phase: 'saving',
         current: 0,
         total: pendingScan.newItems.length + pendingScan.duplicates.length,
-        label: 'Saving exams to local browser storage...',
+        label: 'Đang lưu đề vào máy...',
       });
       try {
         const result = await commitImportScan(pendingScan, strategy, {
@@ -141,8 +142,8 @@ export default function App() {
         setCompletedTests(result.savedTests);
         setSkippedCount(result.skippedCount);
       } catch (err) {
-        const reason = err instanceof Error ? err.message : 'Unexpected import failure.';
-        setPendingScan({ ...pendingScan, duplicates: [], errors: [{ fileName: 'Import', reason }] });
+        const reason = importFailureReason(err);
+        setPendingScan({ ...pendingScan, newItems: [], duplicates: [], errors: [{ fileName: 'Import', reason }] });
       } finally {
         setImportProgress(null);
       }

@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { countAnswered, countQuestions } from '../../core/grading';
 import type { CanonicalAnswerValue, ExamSection } from '../../types/exam';
 
 interface ExamBottomNavProps {
@@ -66,10 +67,8 @@ export function ExamBottomNav({
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           {sections.map((section, sIdx) => {
             const isActivePart = sIdx === activeSectionIndex;
-            const partTotal = section.questions.length;
-            const partAnswered = section.questions.filter((q) =>
-              isAnswered(answers[q.key]),
-            ).length;
+            const partTotal = countQuestions(section.questions);
+            const partAnswered = countAnswered(section.questions, answers);
 
             return (
               <div key={section.sectionNumber} className="flex flex-wrap items-center gap-1.5">

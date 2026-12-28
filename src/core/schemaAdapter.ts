@@ -464,6 +464,13 @@ export function adaptExamPayload(
         }
       }
 
+      // "19-20" with two letters in its key is worth two marks even when the pack does not say so
+      const range = displayNumber.match(/^(\d+)\s*[-–]\s*(\d+)$/);
+      const span = range ? Number(range[2]) - Number(range[1]) + 1 : 1;
+      if (!marks && kind === 'mcq_multi' && span > 1 && [answers[key] ?? []].flat().length === span) {
+        marks = span;
+      }
+
       const maxSelections =
         kind === 'mcq_multi'
           ? Number(q.maxSelections ?? q.max_selections) ||

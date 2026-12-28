@@ -2,6 +2,14 @@
 
 Tải ở mục [Releases](https://github.com/minhiungan2608/IELTS-OPEN/releases). Luôn dùng bản mới nhất.
 
+## 1.0.5 (28/12/2026)
+
+- Đáp án có nhiều cách viết (`parking | car park`, `29(th)`, `animal(s)`) được chấm đúng cả các cách.
+- Câu gộp như "19-20" tính là hai câu khi đếm số câu và số câu đã làm.
+- Thêm lại đề chỉ có hình mới thì audio đã lưu vẫn còn.
+- Đề chưa có bài đọc có nhãn **Thiếu bài đọc** ở thư viện.
+- Thông báo khi thêm đề hiện bằng tiếng Việt, và báo rõ khi máy hết chỗ lưu.
+
 ## 1.0.4 (09/12/2026)
 
 - Đề liệt kê mỗi câu hai lần giờ chỉ hiện một lần.

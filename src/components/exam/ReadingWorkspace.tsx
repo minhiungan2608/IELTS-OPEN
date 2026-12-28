@@ -148,7 +148,8 @@ export function ReadingWorkspace({
                 />
               ) : (
                 <p className="text-sm" style={{ color: 'var(--exam-text-muted)' }}>
-                  No reading passage text is attached to this section.
+                  The reading passage for this part has not been added yet.
+                  {!readOnly && ' You can still answer the questions and check them against the key.'}
                 </p>
               )}
             </article>
