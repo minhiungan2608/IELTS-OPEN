@@ -138,6 +138,8 @@ export function QuestionRenderer({
     </div>
   );
 
+  // Option rows must stay `relative`: the hidden radio / checkbox is absolutely positioned, and
+  // without an anchor in its own row, focusing it scrolls the whole exam off the screen.
   const renderSingleChoiceRows = () => {
     const opts = question.options.length > 0 ? question.options : [];
     if (opts.length === 0) {
@@ -199,7 +201,7 @@ export function QuestionRenderer({
             <label
               key={`${opt}-${idx}`}
               onClick={onFocusQuestion}
-              className="flex items-start gap-3 rounded-lg border px-3.5 py-2.5 transition cursor-pointer has-focus-visible:outline-2"
+              className="relative flex items-start gap-3 rounded-lg border px-3.5 py-2.5 transition cursor-pointer has-focus-visible:outline-2"
               style={{
                 fontSize: 'var(--exam-ui-size)',
                 borderColor: selected ? 'var(--exam-accent)' : 'var(--exam-border)',
@@ -251,7 +253,7 @@ export function QuestionRenderer({
         return (
           <label
             key={`${opt}-${idx}`}
-            className="flex items-start gap-3 rounded-lg border px-3.5 py-2.5 transition cursor-pointer has-focus-visible:outline-2"
+            className="relative flex items-start gap-3 rounded-lg border px-3.5 py-2.5 transition cursor-pointer has-focus-visible:outline-2"
             style={{
               fontSize: 'var(--exam-ui-size)',
               borderColor: checked ? 'var(--exam-accent)' : 'var(--exam-border)',

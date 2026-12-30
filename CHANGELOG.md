@@ -2,6 +2,12 @@
 
 Tải ở mục [Releases](https://github.com/minhiungan2608/IELTS-OPEN/releases). Luôn dùng bản mới nhất.
 
+## 1.0.6 (30/12/2026)
+
+- Sửa lỗi bấm đáp án câu trắc nghiệm (chọn một đáp án hoặc "Choose TWO") thì màn hình nhảy và trống trơn.
+
+Không cần thêm lại đề. Bài đang làm dở vẫn còn, mở lại đề và bấm **Resume**.
+
 ## 1.0.5 (28/12/2026)
 
 - Đáp án có nhiều cách viết (`parking | car park`, `29(th)`, `animal(s)`) được chấm đúng cả các cách.
